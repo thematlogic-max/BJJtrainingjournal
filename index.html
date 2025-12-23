@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BJJ Training Journal • The Mat Logic</title>
+  <meta name="description" content="A calm BJJ training journal that updates your Personal Map of Jiu-Jitsu after every session." />
+  <style>
+    :root{
+      --bg:#0b0c10;
+      --card:#10131a;
+      --card2:#0e1117;
+      --text:#e8edf2;
+      --muted:#aab4bf;
+      --line:#222836;
+      --accent:#8ee6c1;
+      --warn:#ffd58a;
+      --bad:#ff8aa3;
+      --good:#9bd6ff;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --r: 18px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(142,230,193,.07), transparent 55%),
+                  radial-gradient(900px 700px at 90% 20%, rgba(155,214,255,.06), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      display:flex;
+      align-items:stretch;
+      justify-content:center;
+    }
+
+    .wrap{
+      width:min(980px, 100%);
+      padding: 18px 14px 28px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    /* === MAT LOGIC HEADER (MATCH) === */
+    header{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 10px 0; }
+    .brand{ display:flex; align-items:center; gap:10px; user-select:none; }
+
+    .logo{
+      width:34px; height:34px; border-radius:12px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(170,255,210,.35), transparent 55%),
+        radial-gradient(circle at 70% 70%, rgba(255,255,255,.18), transparent 55%),
+        linear-gradient(145deg, #141418, #0e0e11);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 14px 30px rgba(0,0,0,.55);
+      position:relative; overflow:hidden;
+      flex: 0 0 auto;
+    }
+
+    .logo:before{
+      content:"";
+      position:absolute; inset:-40%;
+      background: conic-gradient(from 180deg,
+        rgba(170,255,210,0),
+        rgba(170,255,210,.22),
+        rgba(255,255,255,.10),
+        rgba(170,255,210,0)
+      );
+      filter: blur(1px);
+      animation: spin 9s linear infinite;
+      opacity:.8;
+      pointer-events:none;
+    }
+
+    .logo:after{
+      content:"";
+      position:absolute;
+      inset:8px;
+      border-radius:8px;
+      background:
+        linear-gradient(90deg, transparent 48%, rgba(236,236,242,.55) 49%, rgba(236,236,242,.55) 51%, transparent 52%),
+        linear-gradient(0deg,  transparent 48%, rgba(236,236,242,.55) 49%, rgba(236,236,242,.55) 51%, transparent 52%);
+      opacity:.75;
+      pointer-events:none;
+    }
+
+    @keyframes spin{ to{ transform: rotate(360deg); } }
+
+    .brand h1{ margin:0; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color: rgba(236,236,242,.92); }
+
+    .pillbar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .chip{
+      font-size:12px;
+      color: rgba(236,236,242,.86);
+      border:1px solid rgba(255,255,255,.09);
+      background: rgba(22,22,29,.62);
+      backdrop-filter: blur(10px);
+      padding:8px 10px;
+      border-radius:999px;
+      cursor:pointer;
+      transition: transform .12s ease, border-color .12s ease, filter .12s ease;
+      min-height: 40px;
+      white-space:nowrap;
+      user-select:none;
+    }
+    .chip:hover{ transform: translateY(-1px); border-color: rgba(255,255,255,.16); filter: brightness(1.08); }
+    .chip:active{ transform: translateY(0px); }
+
+    main{ display:flex; flex-direction:column; gap:14px; }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .hero{ display:flex; flex-direction:column; gap:6px; }
+    .hero h1{
+      margin:0;
+      letter-spacing:.2px;
+      font-size: 42px;
+      line-height:1.05;
+      font-weight: 700;
+    }
+    .hero p{
+      margin:0;
+      color:var(--muted);
+      font-size: 14px;
+      line-height:1.5;
+      max-width: 72ch;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.14);
+      width: fit-content;
+      background: rgba(0,0,0,.20);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .sep{ height:1px; background: var(--line); margin: 12px 0; }
+
+    .tabs{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 12px; }
+    .tabBtn{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      min-height: 40px;
+      user-select:none;
+    }
+    .tabBtn.active{
+      border-color: rgba(142,230,193,.45);
+      background: rgba(142,230,193,.10);
+      color: rgba(232,237,242,.92);
+    }
+
+    .screen{ display:none; }
+    .screen.active{ display:block; }
+
+    .title{ margin:0 0 8px; font-size: 18px; }
+    .sub{ margin:0 0 14px; color:var(--muted); font-size: 14px; line-height:1.5; }
+
+    .grid{ display:grid; gap:12px; }
+    .row2{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width: 560px){ .row2{ grid-template-columns: 1fr; } }
+
+    label{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom:6px;
+      letter-spacing:.3px;
+    }
+
+    input[type="text"], input[type="date"], select, textarea{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+      outline:none;
+      font-size: 14px;
+    }
+    textarea{ min-height: 92px; resize: vertical; }
+    input:focus, select:focus, textarea:focus{ border-color: rgba(142,230,193,.55); }
+
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 6px; }
+    button{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      min-height: 46px;
+    }
+    button.primary{
+      border-color: rgba(142,230,193,.45);
+      background: rgba(142,230,193,.10);
+    }
+    button:hover{ filter: brightness(1.08); }
+    button:active{ transform: translateY(1px); }
+
+    .hint{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.45;
+    }
+
+    .note{
+      padding: 12px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .note strong{ color: var(--text); }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+      font-size: 12px;
+      user-select:none;
+    }
+
+    .mapGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 760px){ .mapGrid{ grid-template-columns: 1fr; } }
+
+    .mapCard{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .mapCard h3{
+      margin:0 0 8px;
+      font-size: 14px;
+      color: rgba(236,236,242,.92);
+      letter-spacing:.2px;
+    }
+
+    .family{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      justify-content:space-between;
+      padding: 10px 10px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.06);
+      background: rgba(0,0,0,.18);
+      margin-bottom: 8px;
+    }
+    .family:last-child{ margin-bottom:0; }
+
+    .familyLeft{ display:flex; flex-direction:column; gap:2px; }
+    .familyName{ font-size: 13px; color: rgba(232,237,242,.92); }
+    .familyMeta{ font-size: 12px; color: var(--muted); }
+
+    .miniSelect{
+      width: 210px;
+      max-width: 50vw;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      outline:none;
+      font-size: 13px;
+    }
+
+    .chipsRow{ display:flex; flex-wrap:wrap; gap:8px; }
+    .toggle{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-size: 12px;
+      cursor:pointer;
+      user-select:none;
+      min-height: 40px;
+    }
+    .toggle.on{
+      border-color: rgba(142,230,193,.40);
+      background: rgba(142,230,193,.10);
+      color: rgba(232,237,242,.92);
+    }
+
+    .list{ display:flex; flex-direction:column; gap:10px; }
+    .entry{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      border-radius: 16px;
+      padding: 12px;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      justify-content:space-between;
+    }
+    .entry h4{ margin:0; font-size: 14px; color: rgba(232,237,242,.92); }
+    .entry p{ margin:6px 0 0; color: var(--muted); font-size: 12px; line-height:1.45; max-width: 72ch; }
+    .entryRight{ display:flex; flex-direction:column; gap:8px; align-items:flex-end; }
+
+    .tiny{ font-size: 12px; color: var(--muted); margin: 0; }
+    .tag{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      color: rgba(232,237,242,.78);
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(13,13,16,.6);
+      width: fit-content;
+    }
+
+    /* Premium How modal */
+    .modalOverlay{ position:fixed; inset:0; background:rgba(0,0,0,.62); display:none; align-items:center; justify-content:center; z-index:9999; padding: 18px 14px; }
+    .modalOverlay.open{ display:flex; }
+    .modalCard{ width:min(560px, 100%); }
+    .modalTop{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .iconBtn{ border:1px solid var(--line); background: rgba(255,255,255,.03); color: var(--muted); padding:10px 12px; border-radius: 12px; min-height: 40px; cursor:pointer; }
+    .iconBtn:hover{ filter: brightness(1.08); }
+    .kicker{ font-size:12px; color: var(--muted); margin: 0 0 6px; letter-spacing:.14em; text-transform:uppercase; }
+    .modalList{ margin:10px 0 0 18px; padding:0; color: rgba(232,237,242,.92); }
+    .modalList li{ margin: 8px 0; line-height:1.5; }
+    .modalFooter{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+
+    /* Print (printer friendly) */
+    .printOnly{ display:none; }
+
+    @media print{
+      body{ background:#fff !important; color:#000 !important; display:block; }
+      .wrap{ width:100%; padding:0; }
+      header, .tabs, .pillbar, .btns, .hint, .noPrint, button{ display:none !important; }
+      .printOnly{ display:block !important; }
+      .card{ box-shadow:none !important; border:1px solid #cfcfcf !important; background:#fff !important; page-break-inside: avoid; }
+      h1, h2, h3{ color:#000 !important; }
+      .sub, .tiny{ color:#444 !important; }
+      input, select, textarea{ border:1px solid #9a9a9a !important; background:#fff !important; color:#000 !important; }
+      textarea{ min-height: 130px; }
+      input::placeholder, textarea::placeholder{ color: transparent !important; }
+      .toggle, .pill, .tag{ border:1px solid #b5b5b5 !important; background:#fff !important; color:#000 !important; }
+      .mapCard, .entry, .note, .family{ background:#fff !important; border:1px solid #cfcfcf !important; color:#000 !important; }
+      .familyName{ color:#000 !important; }
+      .familyMeta{ color:#333 !important; }
+      #screen-entry{ page-break-after: always; }
+      #screen-map{ page-break-after: always; }
+      .printBanner{ padding: 14px 16px; }
+      .printBanner h2{ margin:0; font-size: 18px; }
+      .printBanner p{ margin:6px 0 0; color:#333; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- PREMIUM HOW MODAL -->
+    <div id="howModal" class="modalOverlay noPrint" role="dialog" aria-modal="true" aria-labelledby="howTitle" aria-hidden="true">
+      <div class="card modalCard">
+        <div class="modalTop">
+          <div>
+            <p class="kicker">THE MAT LOGIC</p>
+            <h2 class="title" id="howTitle" style="margin:0 0 6px;">How this journal works</h2>
+            <p class="sub" style="margin:0;">A calm system for noticing patterns without overthinking.</p>
+          </div>
+          <button class="iconBtn" id="closeHowX" type="button" aria-label="Close">✕</button>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="note">
+          <ol class="modalList">
+            <li><strong>Log the session</strong> honestly and briefly.</li>
+            <li><strong>Tag what showed up</strong> (not what you wish you did).</li>
+            <li><strong>Let repetition update your map</strong> over time.</li>
+          </ol>
+        </div>
+
+        <div class="note" style="margin-top:12px;">
+          This is a reflection tool, not a scorecard. No streaks. No judgement. Just signal.
+        </div>
+
+        <div class="modalFooter">
+          <button class="primary" id="closeHow" type="button">Got it</button>
+        </div>
+      </div>
+    </div>
+
+    <header>
+      <div class="brand" aria-label="The Mat Logic">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>The Mat Logic</h1>
+      </div>
+      <div class="pillbar">
+        <button class="chip" id="btnHow" type="button">How</button>
+        <button class="chip" id="btnReset" type="button">Reset</button>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- PRINT-ONLY BANNER (replaces nav/buttons on paper) -->
+      <section class="card printOnly printBanner" aria-label="Printable header">
+        <h2>The Mat Logic • BJJ Training Journal</h2>
+        <p>Printable worksheet version. Use the digital tool to save entries and update your Personal Map.</p>
+      </section>
+
+      <!-- HERO -->
+      <section class="card">
+        <div class="badge"><span style="opacity:.9;">🥋</span><span>TRAINING JOURNAL</span></div>
+        <div class="hero" style="margin-top:10px;">
+          <h1>BJJ Training Journal</h1>
+          <p>A calm training log that updates your <strong style="color:rgba(232,237,242,.92); font-weight:650;">Personal Map of Jiu-Jitsu</strong> after every session.</p>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="note">
+          <strong>How to use:</strong> Keep entries short. Be honest. Let patterns repeat. Your map updates quietly over time.
+        </div>
+
+        <div class="tabs noPrint" role="tablist" aria-label="Journal sections">
+          <button class="tabBtn active" data-tab="map" type="button">Your Map</button>
+          <button class="tabBtn" data-tab="entry" type="button">New Entry</button>
+          <button class="tabBtn" data-tab="history" type="button">History</button>
+          <button class="tabBtn" data-tab="insights" type="button">Insights</button>
+        </div>
+      </section>
+
+      <!-- SCREEN: MAP -->
+      <section class="card screen active" id="screen-map" aria-labelledby="mapTitle">
+        <h2 class="title" id="mapTitle">Your Personal Map of Jiu-Jitsu</h2>
+        <p class="sub">Not a curriculum. A mirror. Mark what you’ve actually touched, then let entries update it.</p>
+
+        <div class="row2">
+          <div class="note">
+            <strong>Legend</strong><br/>
+            ⬜ Haven’t really trained<br/>
+            ◻️ Aware of it<br/>
+            ◼️ Actively use / understand<br/>
+            ◾ Feels like “home”
+          </div>
+          <div class="note">
+            <strong>Auto-updates</strong><br/>
+            Each entry can tag areas that showed up. Repeated exposure increases your “touched” count and helps you choose focus without guessing.
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="mapGrid" id="mapGrid"></div>
+
+        <div class="sep"></div>
+
+        <div class="row2">
+          <div class="note">
+            <strong>Home areas</strong><br/>
+            <div class="chipsRow" id="homeChips" style="margin-top:10px;"></div>
+            <p class="tiny" style="margin-top:10px;">Tip: mark 2–5 areas as “home”. That becomes your anchor.</p>
+          </div>
+          <div class="note">
+            <strong>Underexplored</strong><br/>
+            <div class="chipsRow" id="underChips" style="margin-top:10px;"></div>
+            <p class="tiny" style="margin-top:10px;">These are low-exposure areas. Sometimes that’s intentional. Sometimes it’s avoidance. Either is useful signal.</p>
+          </div>
+        </div>
+
+        <p class="hint">To print: open a saved entry in History and use its Print button, or use your browser’s Print while on a page you want.</p>
+      </section>
+
+      <!-- SCREEN: NEW ENTRY -->
+      <section class="card screen" id="screen-entry" aria-labelledby="entryTitle">
+        <h2 class="title" id="entryTitle">New Training Entry</h2>
+        <p class="sub">Short, honest, usable. You’re collecting signal, not writing a novel.</p>
+
+        <div class="grid">
+          <div class="row2">
+            <div>
+              <label for="date">Date</label>
+              <input type="date" id="date" />
+            </div>
+            <div>
+              <label for="gi">Gi / No-Gi</label>
+              <select id="gi">
+                <option value="Gi">Gi</option>
+                <option value="No-Gi">No-Gi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label for="classType">Class type</label>
+              <select id="classType">
+                <option value="Class">Class</option>
+                <option value="Drilling">Drilling</option>
+                <option value="Sparring">Sparring</option>
+                <option value="Open Mat">Open Mat</option>
+                <option value="Competition Prep">Competition Prep</option>
+              </select>
+            </div>
+            <div>
+              <label for="energy">Energy before training</label>
+              <select id="energy">
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="focus">Focus of the day (what were you intentionally working on?)</label>
+            <input type="text" id="focus" placeholder="e.g., half guard frames, knee cut timing, staying calm under pressure" />
+          </div>
+
+          <div class="row2">
+            <div>
+              <label for="tech">Techniques / details drilled</label>
+              <textarea id="tech" placeholder="2–5 bullets worth of info is plenty."></textarea>
+            </div>
+            <div>
+              <label for="pos">Positions that repeated today</label>
+              <textarea id="pos" placeholder="What kept showing up?"></textarea>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label for="worked">What worked?</label>
+              <textarea id="worked" placeholder="Small wins count."></textarea>
+            </div>
+            <div>
+              <label for="broke">What broke down / where you felt stuck?</label>
+              <textarea id="broke" placeholder="No shame. Just signal."></textarea>
+            </div>
+          </div>
+
+          <div>
+            <label for="adjust">One adjustment (if you trained again tomorrow)</label>
+            <input type="text" id="adjust" placeholder="Only one." />
+          </div>
+
+          <div class="row2">
+            <div>
+              <label for="body">Body feels</label>
+              <select id="body">
+                <option value="Fresh">Fresh</option>
+                <option value="Tight">Tight</option>
+                <option value="Sore" selected>Sore</option>
+                <option value="Beat up">Beat up</option>
+              </select>
+            </div>
+            <div>
+              <label for="mind">Mind feels</label>
+              <select id="mind">
+                <option value="Calm">Calm</option>
+                <option value="Curious" selected>Curious</option>
+                <option value="Frustrated">Frustrated</option>
+                <option value="Tired">Tired</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label>What part of your map showed up today? (tap to select)</label>
+            <div class="chipsRow" id="mapShownChips"></div>
+            <p class="tiny" style="margin-top:8px;">These tags update exposure counts on your map after you save.</p>
+          </div>
+
+          <div>
+            <label for="win">Quiet win (even if the rounds were rough)</label>
+            <input type="text" id="win" placeholder="e.g., I stayed breathing. I defended longer. I asked a question." />
+          </div>
+
+          <div class="btns">
+            <button class="primary" id="saveEntry" type="button">Save entry</button>
+            <button id="clearEntry" type="button">Clear</button>
+          </div>
+
+          <div class="hint">Tip: After saving, check “Your Map”. You’ll see the exposure counts shift quietly over time.</div>
+        </div>
+      </section>
+
+      <!-- SCREEN: HISTORY -->
+      <section class="card screen" id="screen-history" aria-labelledby="histTitle">
+        <h2 class="title" id="histTitle">History</h2>
+        <p class="sub">Open an entry. Print it. Spot patterns.</p>
+
+        <div class="list" id="historyList"></div>
+
+        <div class="note" id="emptyHistory" style="display:none;">
+          <strong>No entries yet.</strong><br/>Your first entry is the hardest. After that it’s just rhythm.
+        </div>
+      </section>
+
+      <!-- SCREEN: INSIGHTS -->
+      <section class="card screen" id="screen-insights" aria-labelledby="insTitle">
+        <h2 class="title" id="insTitle">Insights</h2>
+        <p class="sub">Not analytics. Just useful mirrors.</p>
+
+        <div class="row2">
+          <div class="note">
+            <strong>Most showing up lately</strong><br/>
+            <div id="topAreas" style="margin-top:10px;" class="chipsRow"></div>
+            <p class="tiny" style="margin-top:10px;">These are your current “gravity wells”. Great place to refine.</p>
+          </div>
+
+          <div class="note">
+            <strong>Neglected without intention</strong><br/>
+            <div id="lowAreas" style="margin-top:10px;" class="chipsRow"></div>
+            <p class="tiny" style="margin-top:10px;">These might be intentional. Or avoidance. Either way: information.</p>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="note">
+          <strong>One calm question</strong><br/>
+          <p id="calmQ" style="margin:10px 0 0; color:rgba(232,237,242,.92);"></p>
+        </div>
+      </section>
+
+      <p class="tiny" style="text-align:center; margin: 4px 0 0;">The Mat Logic • BJJ Training Journal</p>
+    </main>
+  </div>
+
+  <script>
+    // ------------------------------------------------------------
+    // The Mat Logic • BJJ Training Journal + Personal Map
+    // Single file. localStorage only.
+    // ------------------------------------------------------------
+
+    const $ = (id) => document.getElementById(id);
+
+    const STORAGE = {
+      MAP: "ml_bjj_map_v1",
+      ENTRIES: "ml_bjj_entries_v1",
+    };
+
+    const FAMILIARITY = [
+      { v: "0", label: "⬜ Haven’t really trained" },
+      { v: "1", label: "◻️ Aware of it" },
+      { v: "2", label: "◼️ Actively use / understand" },
+      { v: "3", label: "◾ Feels like “home”" },
+    ];
+
+    const MAP_SCHEMA = [
+      { cat: "Top Game", families: ["Pin control", "Pressure & stability", "Back control", "Finishing mechanics"] },
+      { cat: "Bottom Game", families: ["Frames & survival", "Guard building", "Sweeps", "Stand-ups"] },
+      { cat: "Guard Passing", families: ["Pressure passing", "Mobility passing", "Half guard passing", "Open guard passing"] },
+      { cat: "Guard Retention", families: ["Distance management", "Re-guarding", "Inversion/hip movement", "Framing under pressure"] },
+      { cat: "Submissions", families: ["Chokes", "Joint locks", "Leg attacks", "Submission defense"] },
+      { cat: "Escapes", families: ["Mount escapes", "Side control escapes", "Back escapes", "Submission escapes"] },
+      { cat: "Takedowns / Stand-Up", families: ["Entries & grips", "Finishes", "Defense & sprawls", "Clinch to takedown"] },
+      { cat: "Transitions & Scrambles", families: ["Reactions", "Timing", "Balance recovery", "Chain movement"] },
+      { cat: "Defense & Survival", families: ["Panic control", "Posture & alignment", "Breathing", "Tapping discipline"] },
+    ];
+
+    const TAGS = MAP_SCHEMA.map(x => x.cat);
+
+    function escapeHtml(str){
+      return String(str ?? "")
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/\"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+    }
+
+    function safeJsonParse(raw, fallback){
+      try{ return JSON.parse(raw); } catch(e){ return fallback; }
+    }
+
+    function loadMap(){
+      const raw = localStorage.getItem(STORAGE.MAP);
+      if(!raw){
+        const base = {};
+        MAP_SCHEMA.forEach(section => {
+          base[section.cat] = {};
+          section.families.forEach(f => {
+            base[section.cat][f] = { level: "0", touches: 0 };
+          });
+        });
+        saveMap(base);
+        return base;
+      }
+      return safeJsonParse(raw, {});
+    }
+
+    function saveMap(map){
+      localStorage.setItem(STORAGE.MAP, JSON.stringify(map));
+    }
+
+    function loadEntries(){
+      const raw = localStorage.getItem(STORAGE.ENTRIES);
+      if(!raw) return [];
+      return safeJsonParse(raw, []);
+    }
+
+    function saveEntries(entries){
+      localStorage.setItem(STORAGE.ENTRIES, JSON.stringify(entries));
+    }
+
+    function todayISO(){
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth()+1).padStart(2,"0");
+      const dd = String(d.getDate()).padStart(2,"0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    // Tabs
+    const tabBtns = Array.from(document.querySelectorAll(".tabBtn"));
+    const screens = {
+      map: $("screen-map"),
+      entry: $("screen-entry"),
+      history: $("screen-history"),
+      insights: $("screen-insights"),
+    };
+
+    function showTab(name){
+      if(!screens[name]) return;
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[name].classList.add("active");
+      tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if(name === "history") renderHistory();
+      if(name === "insights") renderInsights();
+      if(name === "map") renderMap();
+    }
+
+    tabBtns.forEach(btn => btn.addEventListener("click", () => showTab(btn.dataset.tab)));
+
+    // Build Map UI
+    function renderMap(){
+      const map = loadMap();
+      const grid = $("mapGrid");
+      if(!grid) return;
+      grid.innerHTML = "";
+
+      MAP_SCHEMA.forEach(section => {
+        const card = document.createElement("div");
+        card.className = "mapCard";
+        card.innerHTML = `<h3>${section.cat}</h3>`;
+
+        section.families.forEach(fam => {
+          const state = (map && map[section.cat] && map[section.cat][fam]) ? map[section.cat][fam] : { level:"0", touches:0 };
+
+          const row = document.createElement("div");
+          row.className = "family";
+
+          const left = document.createElement("div");
+          left.className = "familyLeft";
+          left.innerHTML = `
+            <div class="familyName">${fam}</div>
+            <div class="familyMeta">Touches: <span style="color:rgba(232,237,242,.90)">${state.touches || 0}</span></div>
+          `;
+
+          const sel = document.createElement("select");
+          sel.className = "miniSelect";
+          FAMILIARITY.forEach(opt => {
+            const o = document.createElement("option");
+            o.value = opt.v;
+            o.textContent = opt.label;
+            if(String(state.level) === String(opt.v)) o.selected = true;
+            sel.appendChild(o);
+          });
+
+          sel.addEventListener("change", () => {
+            const m = loadMap();
+            if(!m[section.cat]) m[section.cat] = {};
+            if(!m[section.cat][fam]) m[section.cat][fam] = { level:"0", touches:0 };
+            m[section.cat][fam].level = sel.value;
+            saveMap(m);
+            renderMapSummaries();
+            renderInsights();
+          });
+
+          row.appendChild(left);
+          row.appendChild(sel);
+          card.appendChild(row);
+        });
+
+        grid.appendChild(card);
+      });
+
+      renderMapSummaries();
+      renderMapShownChips();
+    }
+
+    function flattenFamilies(map){
+      const out = [];
+      MAP_SCHEMA.forEach(section => {
+        section.families.forEach(fam => {
+          const st = (map && map[section.cat] && map[section.cat][fam]) ? map[section.cat][fam] : { level:"0", touches:0 };
+          out.push({ cat: section.cat, fam, level: Number(st.level||0), touches: Number(st.touches||0) });
+        });
+      });
+      return out;
+    }
+
+    function renderMapSummaries(){
+      const map = loadMap();
+      const flat = flattenFamilies(map);
+
+      const home = flat.filter(x => x.level === 3).slice(0, 10);
+      const homeWrap = $("homeChips");
+      if(homeWrap){
+        homeWrap.innerHTML = "";
+        if(home.length === 0){
+          homeWrap.innerHTML = `<span class="pill">No “home” areas yet</span>`;
+        } else {
+          home.forEach(x => {
+            const el = document.createElement("span");
+            el.className = "pill";
+            el.textContent = `${x.cat} · ${x.fam}`;
+            homeWrap.appendChild(el);
+          });
+        }
+      }
+
+      const sorted = flat.slice().sort((a,b) => a.touches - b.touches);
+      const under = sorted.filter(x => x.touches <= 1).slice(0, 10);
+      const underWrap = $("underChips");
+      if(underWrap){
+        underWrap.innerHTML = "";
+        if(under.length === 0){
+          underWrap.innerHTML = `<span class="pill">Nothing stands out as underexplored</span>`;
+        } else {
+          under.forEach(x => {
+            const el = document.createElement("span");
+            el.className = "pill";
+            el.textContent = `${x.cat} · ${x.fam}`;
+            underWrap.appendChild(el);
+          });
+        }
+      }
+    }
+
+    // New Entry UI
+    const entryEls = {
+      date: $("date"),
+      gi: $("gi"),
+      classType: $("classType"),
+      energy: $("energy"),
+      focus: $("focus"),
+      tech: $("tech"),
+      pos: $("pos"),
+      worked: $("worked"),
+      broke: $("broke"),
+      adjust: $("adjust"),
+      body: $("body"),
+      mind: $("mind"),
+      win: $("win"),
+      save: $("saveEntry"),
+      clear: $("clearEntry"),
+      shownWrap: $("mapShownChips"),
+    };
+
+    let entryShown = new Set();
+
+    function renderMapShownChips(){
+      const wrap = entryEls.shownWrap;
+      if(!wrap) return;
+      wrap.innerHTML = "";
+      TAGS.forEach(tag => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "toggle" + (entryShown.has(tag) ? " on" : "");
+        b.textContent = tag;
+        b.addEventListener("click", () => {
+          if(entryShown.has(tag)) entryShown.delete(tag);
+          else entryShown.add(tag);
+          renderMapShownChips();
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    function clearEntryForm(){
+      if(entryEls.date) entryEls.date.value = todayISO();
+      if(entryEls.gi) entryEls.gi.value = "Gi";
+      if(entryEls.classType) entryEls.classType.value = "Class";
+      if(entryEls.energy) entryEls.energy.value = "Medium";
+      if(entryEls.focus) entryEls.focus.value = "";
+      if(entryEls.tech) entryEls.tech.value = "";
+      if(entryEls.pos) entryEls.pos.value = "";
+      if(entryEls.worked) entryEls.worked.value = "";
+      if(entryEls.broke) entryEls.broke.value = "";
+      if(entryEls.adjust) entryEls.adjust.value = "";
+      if(entryEls.body) entryEls.body.value = "Sore";
+      if(entryEls.mind) entryEls.mind.value = "Curious";
+      if(entryEls.win) entryEls.win.value = "";
+      entryShown = new Set();
+      renderMapShownChips();
+    }
+
+    function summarizeEntry(e){
+      const parts = [];
+      if(e.focus) parts.push(`Focus: ${e.focus}`);
+      if(e.adjust) parts.push(`Adjust: ${e.adjust}`);
+      if(e.win) parts.push(`Win: ${e.win}`);
+      const blurb = parts.join(" • ");
+      return blurb || "Entry saved.";
+    }
+
+    function bumpMapFromEntry(tags){
+      const map = loadMap();
+      const rng = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      tags.forEach(cat => {
+        const section = MAP_SCHEMA.find(s => s.cat === cat);
+        if(!section) return;
+
+        const fams = section.families.slice();
+        const a = rng(fams);
+        let b = rng(fams);
+        if(fams.length > 1){
+          let guard = 0;
+          while(b === a && guard++ < 8) b = rng(fams);
+        }
+
+        [a,b].forEach(fam => {
+          if(!map[cat]) map[cat] = {};
+          if(!map[cat][fam]) map[cat][fam] = { level:"0", touches:0 };
+          map[cat][fam].touches = Number(map[cat][fam].touches || 0) + 1;
+
+          const t = map[cat][fam].touches;
+          const lvl = Number(map[cat][fam].level || 0);
+          if(lvl === 0 && t >= 2) map[cat][fam].level = "1";
+          if(lvl <= 1 && t >= 6) map[cat][fam].level = "2";
+        });
+      });
+
+      saveMap(map);
+    }
+
+    if(entryEls.save){
+      entryEls.save.addEventListener("click", () => {
+        const entries = loadEntries();
+        const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + "_" + Math.floor(Math.random()*9999);
+
+        const e = {
+          id,
+          date: (entryEls.date && entryEls.date.value) ? entryEls.date.value : todayISO(),
+          gi: entryEls.gi ? entryEls.gi.value : "Gi",
+          classType: entryEls.classType ? entryEls.classType.value : "Class",
+          energy: entryEls.energy ? entryEls.energy.value : "Medium",
+          focus: entryEls.focus ? entryEls.focus.value.trim() : "",
+          tech: entryEls.tech ? entryEls.tech.value.trim() : "",
+          pos: entryEls.pos ? entryEls.pos.value.trim() : "",
+          worked: entryEls.worked ? entryEls.worked.value.trim() : "",
+          broke: entryEls.broke ? entryEls.broke.value.trim() : "",
+          adjust: entryEls.adjust ? entryEls.adjust.value.trim() : "",
+          body: entryEls.body ? entryEls.body.value : "Sore",
+          mind: entryEls.mind ? entryEls.mind.value : "Curious",
+          shown: Array.from(entryShown),
+          win: entryEls.win ? entryEls.win.value.trim() : "",
+          createdAt: Date.now(),
+        };
+
+        entries.unshift(e);
+        saveEntries(entries);
+        bumpMapFromEntry(e.shown);
+
+        clearEntryForm();
+        showTab("map");
+        alert("Saved. Your map has been updated quietly.");
+      });
+    }
+
+    if(entryEls.clear){
+      entryEls.clear.addEventListener("click", clearEntryForm);
+    }
+
+    // History
+    function renderHistory(){
+      const list = $("historyList");
+      const empty = $("emptyHistory");
+      const entries = loadEntries();
+
+      if(list) list.innerHTML = "";
+      if(empty) empty.style.display = entries.length ? "none" : "block";
+      if(!entries.length || !list) return;
+
+      entries.slice(0, 60).forEach(e => {
+        const row = document.createElement("div");
+        row.className = "entry";
+
+        const left = document.createElement("div");
+        left.innerHTML = `
+          <h4>${escapeHtml(e.date)} • ${escapeHtml(e.gi)} • ${escapeHtml(e.classType)}</h4>
+          <p>${escapeHtml(summarizeEntry(e))}</p>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            ${(e.shown||[]).slice(0,6).map(t => `<span class=\"tag\">${escapeHtml(t)}</span>`).join("")}
+          </div>
+        `;
+
+        const right = document.createElement("div");
+        right.className = "entryRight";
+
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "primary";
+        openBtn.textContent = "Open";
+        openBtn.addEventListener("click", () => openEntry(e.id));
+
+        const printBtn = document.createElement("button");
+        printBtn.type = "button";
+        printBtn.textContent = "Print";
+        printBtn.addEventListener("click", () => openEntry(e.id, { autoPrint:true }));
+
+        right.appendChild(openBtn);
+        right.appendChild(printBtn);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+    }
+
+    function openEntry(id, opts = {}){
+      const entries = loadEntries();
+      const e = entries.find(x => x.id === id);
+      if(!e) return;
+
+      const hist = $("screen-history");
+      if(!hist) return;
+
+      hist.innerHTML = `
+        <h2 class=\"title\">Entry</h2>
+        <p class=\"sub\">${escapeHtml(e.date)} • ${escapeHtml(e.gi)} • ${escapeHtml(e.classType)} • Energy: ${escapeHtml(e.energy)}</p>
+
+        <div class=\"note\"><strong>Focus</strong><br/>${escapeHtml(e.focus || "—")}</div>
+
+        <div class=\"row2\" style=\"margin-top:12px;\">
+          <div class=\"note\"><strong>Techniques / details</strong><br/>${escapeHtml(e.tech || "—").replace(/\n/g,"<br/>")}</div>
+          <div class=\"note\"><strong>Positions that repeated</strong><br/>${escapeHtml(e.pos || "—").replace(/\n/g,"<br/>")}</div>
+        </div>
+
+        <div class=\"row2\" style=\"margin-top:12px;\">
+          <div class=\"note\"><strong>What worked</strong><br/>${escapeHtml(e.worked || "—").replace(/\n/g,"<br/>")}</div>
+          <div class=\"note\"><strong>What broke down</strong><br/>${escapeHtml(e.broke || "—").replace(/\n/g,"<br/>")}</div>
+        </div>
+
+        <div class=\"row2\" style=\"margin-top:12px;\">
+          <div class=\"note\"><strong>One adjustment</strong><br/>${escapeHtml(e.adjust || "—")}</div>
+          <div class=\"note\"><strong>Body / Mind</strong><br/>Body: ${escapeHtml(e.body)}<br/>Mind: ${escapeHtml(e.mind)}</div>
+        </div>
+
+        <div class=\"note\" style=\"margin-top:12px;\">
+          <strong>Map areas that showed up</strong><br/>
+          <div style=\"margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;\">
+            ${(e.shown||[]).length ? (e.shown||[]).map(t => `<span class=\"tag\">${escapeHtml(t)}</span>`).join("") : `<span class=\"pill\">None selected</span>`}
+          </div>
+        </div>
+
+        <div class=\"note\" style=\"margin-top:12px;\"><strong>Quiet win</strong><br/>${escapeHtml(e.win || "—")}</div>
+
+        <div class=\"btns noPrint\" style=\"margin-top:14px;\">
+          <button class=\"primary\" type=\"button\" id=\"backToHistory\">Back to history</button>
+          <button type=\"button\" id=\"printThis\">Print this entry</button>
+        </div>
+
+        <p class=\"tiny\" style=\"margin-top:10px;\">The Mat Logic • BJJ Training Journal</p>
+      `;
+
+      const back = $("backToHistory");
+      if(back){
+        back.addEventListener("click", () => {
+          hist.innerHTML = `
+            <h2 class=\"title\" id=\"histTitle\">History</h2>
+            <p class=\"sub\">Open an entry. Print it. Spot patterns.</p>
+            <div class=\"list\" id=\"historyList\"></div>
+            <div class=\"note\" id=\"emptyHistory\" style=\"display:none;\">
+              <strong>No entries yet.</strong><br/>Your first entry is the hardest. After that it’s just rhythm.
+            </div>
+          `;
+          renderHistory();
+        });
+      }
+
+      const printThis = $("printThis");
+      if(printThis) printThis.addEventListener("click", () => window.print());
+
+      if(opts.autoPrint){
+        setTimeout(() => window.print(), 100);
+      }
+    }
+
+    // Insights
+    function renderInsights(){
+      const map = loadMap();
+      const flat = flattenFamilies(map);
+
+      const catTotals = {};
+      flat.forEach(x => {
+        catTotals[x.cat] = (catTotals[x.cat] || 0) + x.touches;
+      });
+
+      const sortedCats = Object.entries(catTotals).sort((a,b) => b[1] - a[1]);
+      const top = sortedCats.slice(0,5);
+      const low = sortedCats.slice(-5).reverse();
+
+      const topWrap = $("topAreas");
+      const lowWrap = $("lowAreas");
+      if(topWrap) topWrap.innerHTML = "";
+      if(lowWrap) lowWrap.innerHTML = "";
+
+      if(!sortedCats.length){
+        if(topWrap) topWrap.innerHTML = `<span class="pill">No data yet</span>`;
+        if(lowWrap) lowWrap.innerHTML = `<span class="pill">No data yet</span>`;
+      } else {
+        if(topWrap){
+          top.forEach(([cat, n]) => {
+            const el = document.createElement("span");
+            el.className = "pill";
+            el.textContent = `${cat} · ${n} touches`;
+            topWrap.appendChild(el);
+          });
+        }
+        if(lowWrap){
+          low.forEach(([cat, n]) => {
+            const el = document.createElement("span");
+            el.className = "pill";
+            el.textContent = `${cat} · ${n} touches`;
+            lowWrap.appendChild(el);
+          });
+        }
+      }
+
+      const qs = [
+        "What’s the smallest lever you could pull to make your ‘home’ areas sharper?",
+        "What’s one underexplored area you could touch for 10 minutes this week?",
+        "Where did you tense up today, and what would ‘soft’ look like there?",
+        "What position keeps repeating, and what single detail would change it?",
+        "If you trained tomorrow, what would you deliberately not do?",
+      ];
+      const calmQ = $("calmQ");
+      if(calmQ){
+        calmQ.textContent = qs[Math.floor(Math.random() * qs.length)];
+      }
+    }
+
+    // Premium How modal logic
+    const btnHow = $("btnHow");
+    const howModal = $("howModal");
+    const closeHow = $("closeHow");
+    const closeHowX = $("closeHowX");
+
+    function openHow(){
+      if(!howModal) return;
+      howModal.classList.add("open");
+      howModal.setAttribute("aria-hidden","false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeHowModal(){
+      if(!howModal) return;
+      howModal.classList.remove("open");
+      howModal.setAttribute("aria-hidden","true");
+      document.body.style.overflow = "";
+    }
+
+    if(btnHow) btnHow.addEventListener("click", openHow);
+    if(closeHow) closeHow.addEventListener("click", closeHowModal);
+    if(closeHowX) closeHowX.addEventListener("click", closeHowModal);
+    if(howModal){
+      howModal.addEventListener("click", (e) => { if(e.target === howModal) closeHowModal(); });
+    }
+    document.addEventListener("keydown", (e) => {
+      if(e.key === "Escape" && howModal && howModal.classList.contains("open")) closeHowModal();
+    });
+
+    // Reset
+    const btnReset = $("btnReset");
+    if(btnReset){
+      btnReset.addEventListener("click", () => {
+        const ok = confirm("This clears all saved entries and map data on this device. Continue?");
+        if(!ok) return;
+        try{
+          localStorage.removeItem(STORAGE.MAP);
+          localStorage.removeItem(STORAGE.ENTRIES);
+        }catch(e){}
+        location.reload();
+      });
+    }
+
+    // Tests (lightweight)
+    function runTests(){
+      const mustExist = [
+        "btnHow","btnReset",
+        "howModal","closeHow","closeHowX",
+        "screen-map","screen-entry","screen-history","screen-insights",
+        "mapGrid","mapShownChips","historyList","topAreas","lowAreas","calmQ",
+        "saveEntry","clearEntry","date","gi","classType","energy","focus","tech","pos","worked","broke","adjust","body","mind","win"
+      ];
+      const missing = mustExist.filter(id => !document.getElementById(id));
+      console.assert(missing.length === 0, "Missing required elements:", missing);
+
+      // sanity: storage keys are strings
+      console.assert(typeof STORAGE.MAP === "string" && typeof STORAGE.ENTRIES === "string", "Storage keys invalid");
+
+      // sanity: map schema has categories
+      console.assert(Array.isArray(MAP_SCHEMA) && MAP_SCHEMA.length > 0, "MAP_SCHEMA missing");
+    }
+
+    // Init
+    (function init(){
+      // default date
+      if(entryEls.date && !entryEls.date.value) entryEls.date.value = todayISO();
+
+      renderMap();
+      renderHistory();
+      renderInsights();
+      runTests();
+    })();
+  </script>
+</body>
+</html>
